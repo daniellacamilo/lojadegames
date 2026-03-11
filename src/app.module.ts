@@ -2,8 +2,8 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Produto } from './produto/entities/produto.entity';
 import { ProdutoModule } from './produto/produto.module';
-import { TemaModule } from './tema/tema.module';
-import { Tema } from './tema/entities/tema.entity';
+import { CategoriaModule } from './categoria/categoria.module';
+import { Categoria } from './categoria/entities/categoria.entity';
 
 @Module({
   imports: [
@@ -14,12 +14,12 @@ import { Tema } from './tema/entities/tema.entity';
       username: 'root',
       password: 'root',
       database: 'db_lojadegames',
-      entities: [Produto, Tema],
+      entities: [Produto, Categoria],
       synchronize: true,
       logging: true,
     }),
     ProdutoModule,
-    TemaModule
+    CategoriaModule
   ],
   controllers: [],
   providers: [],
