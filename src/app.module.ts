@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Produto } from './produto/entities/produto.entity';
+import { Categoria } from './categoria/entities/categoria.entity';
 import { ProdutoModule } from './produto/produto.module';
 import { CategoriaModule } from './categoria/categoria.module';
-import { Categoria } from './categoria/entities/categoria.entity';
+
+
 
 @Module({
   imports: [
@@ -19,7 +21,8 @@ import { Categoria } from './categoria/entities/categoria.entity';
       logging: true,
     }),
     ProdutoModule,
-    CategoriaModule
+    CategoriaModule,
+
   ],
   controllers: [],
   providers: [],
