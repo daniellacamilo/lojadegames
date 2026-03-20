@@ -1,98 +1,86 @@
 import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { DeleteResult, ILike, LessThanOrEqual, MoreThanOrEqual, Repository } from "typeorm";
+import { DeleteResult, ILike, Repository } from "typeorm";
 import { Categoria } from "../entities/categoria.entity";
-
 
 @Injectable()
 export class CategoriaService {
+
     constructor(
         @InjectRepository(Categoria)
-        private categoriaRepository: Repository<Categoria>
+        private categoriaRepository: Repository<Categoria>,
     ) { }
 
     async findAll(): Promise<Categoria[]> {
-        return await this.categoriaRepository.find({
+        // SELECT * FROM tb_categorias
+        return this.categoriaRepository.find({
             relations: {
-                produto: true
+                produtos: true
             }
         });
     }
 
     async findById(id: number): Promise<Categoria> {
+        // SELECT * FROM tb_categorias WHERE id = ?;
 
-        let categoria = await this.categoriaRepository.findOne({
+        const categoria = await this.categoriaRepository.findOne({
             where: {
-                id
+                id,
             },
             relations: {
-                produto: true
+                produtos: true
             }
         });
-
-        if (!categoria)
-            throw new HttpException('Categoria não encontrada!', HttpStatus.NOT_FOUND);
-
+        if (!categoria) {
+            throw new HttpException("Categoria não encontrada!", HttpStatus.NOT_FOUND)
+        }
         return categoria;
     }
 
-    async findAllByDescricao(descricao: string): Promise<Categoria[]> {
-        return await this.categoriaRepository.find({
+    async findAllByTipo(tipo: string): Promise<Categoria[]> {
+        // SELECT * FROM tb_categorias WHERE tipo LIKE '%?%'
+        return this.categoriaRepository.find({
             where: {
-                descricao: ILike(`%${descricao}%`)
+                tipo: ILike(`%${tipo}%`),
             },
             relations: {
-                produto: true
+                produtos: true
             }
         })
     }
 
-     // CONSULTA EXTRA 1: Categorias acima ou igual a determinado preço
-
-    async findAllByPrecoMin(preco: number): Promise<Categoria[]> {
-        // SELECT * FROM tb_categorias WHERE preco >= ?
-
-        return this.categoriaRepository.find({
-            where: {
-                preco: MoreThanOrEqual(preco),
-            },
-            order: {
-                preco: "ASC", // Ordena em ordem crescente de preco
-            }
-        })
+    // CONSULTA EXTRA EM CATEGORIA
+    // Retorna um inner join para exibir apenas as categorias com produtos vinculados
+    async findAllComProdutos(): Promise<Categoria[]> {
+        return this.categoriaRepository.createQueryBuilder("categoria")
+            .innerJoinAndSelect("categoria.produtos", "produto")
+            .getMany();
     }
 
-    // CONSULTA EXTRA 2: Categorias abaixo ou igual a determinado preço
-
-    async findAllByPrecoMax(preco: number): Promise<Categoria[]> {
-        // SELECT * FROM tb_categorias WHERE preco <= ?
-        return this.categoriaRepository.find({
-            where: {
-                preco: LessThanOrEqual(preco),
-            },
-            order: {
-                preco: "DESC", // Ordena em ordem decrescente de preco
-            }
-        })
-    }
-
-    async create(Categoria: Categoria): Promise<Categoria> {
-        return await this.categoriaRepository.save(Categoria);
-    }
-
-    async update(categoria: Categoria): Promise<Categoria> {
-
-        await this.findById(categoria.id);
+    async create(categoria: Categoria): Promise<Categoria> {
+        // INSERT INTO tb_categorias (tipo) VALUES (?);
 
         return await this.categoriaRepository.save(categoria);
     }
 
-    async delete(id: number): Promise<DeleteResult> {
+    async update(categoria: Categoria): Promise<Categoria> {
 
-        await this.findById(id);
+        if (!categoria.id || categoria.id <= 0) {
+            throw new HttpException("O ID da Categoria é inválido!", HttpStatus.BAD_REQUEST);
+        }
 
-        return await this.categoriaRepository.delete(id);
+        await this.findById(categoria.id);
 
+        // UPDATE tb_categorias
+        // SET tipo = ? 
+        // WHERE id = ?;   
+        return await this.categoriaRepository.save(categoria);
     }
 
+    async delete(id: number): Promise<DeleteResult> {
+        await this.findById(id);
+
+        // DELETE tb_categorias WHERE id = ?
+        return await this.categoriaRepository.delete(id);
+    }
 }

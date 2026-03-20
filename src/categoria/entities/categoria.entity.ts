@@ -1,27 +1,20 @@
-import { IsNotEmpty, IsNumber, IsPositive } from "class-validator";
-import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
-import { NumericTransformer } from "../../util/numerictransformer";
+import { Transform, TransformFnParams } from "class-transformer";
+import { IsNotEmpty, Length } from "class-validator";
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
 import { Produto } from "../../produto/entities/produto.entity";
 
-@Entity({name: "tb_categorias"})
+@Entity({ name: "tb_categorias" }) // CREATE TABLE tb_categorias;
 export class Categoria {
 
-    @PrimaryGeneratedColumn()    
-    id: number
+    @PrimaryGeneratedColumn() // PRIMARY KEY (id) AUTOINCREMENT;
+    id: number;
 
-    @IsNotEmpty()
-    @Column({length: 255, nullable: false})
-    descricao: string
+    @Transform(({ value }: TransformFnParams) => value?.trim()) // Remover espaços em branco I/F
+    @IsNotEmpty({ message: "O Tipo é Obrigatório" }) // Forçar digitação
+    @Length(2, 100, { message: "O Tipo deve ter entre 2 e 255 caracteres" })
+    @Column({ length: 100, nullable: false }) //VARCHAR(100) NOT NULL
+    tipo: string;
 
-    @IsNumber({ maxDecimalPlaces: 2 })
-    @IsNotEmpty({ message: "O Preço é Obrigatório" }) //Força digitação
-    @IsPositive()
-    @Column({ type: "decimal", precision: 10, scale: 2, transformer: new NumericTransformer() })
-    preco: number;
-
-    @ManyToOne(() => Produto, (produto) => produto.categoria, {
-        onDelete: "CASCADE"
-    })
-    produto: Produto; // Chave estrangeira
-
+    @OneToMany(() => Produto, (produto) => produto.categoria)
+    produtos: Produto[]; // Array de retorno
 }

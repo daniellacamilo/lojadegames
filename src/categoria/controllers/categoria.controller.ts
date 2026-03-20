@@ -1,60 +1,57 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseFloatPipe, ParseIntPipe, Post, Put } from "@nestjs/common";
-import { Categoria } from "../entities/categoria.entity";
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Post, Put } from "@nestjs/common";
 import { CategoriaService } from "../services/categoria.service";
+import { Categoria } from "../entities/categoria.entity";
 
 @Controller("/categorias")
 export class CategoriaController {
-  constructor(private readonly categoriaService: CategoriaService) { }
 
-  @Get()
-  @HttpCode(HttpStatus.OK)
-  findAll(): Promise<Categoria[]> {
-    return this.categoriaService.findAll();
-  }
+    constructor(
+        private readonly categoriaService: CategoriaService
+    ) { }
 
-  @Get('/:id')
-  @HttpCode(HttpStatus.OK)
-  findById(@Param('id', ParseIntPipe) id: number): Promise<Categoria> {
-    return this.categoriaService.findById(id);
-  }
 
-  @Get('/descricao/:descricao')
-  @HttpCode(HttpStatus.OK)
-  findAllBydescricao(@Param('descricao') descricao: string): Promise<Categoria[]> {
-    return this.categoriaService.findAllByDescricao(descricao);
-  }
-
-   // CONSULTA EXTRA 1: Temas acima ou igual a determinado preço
-    @Get("/preco_maior/:preco")
+    @Get()
     @HttpCode(HttpStatus.OK)
-    findAllByPrecoMin(@Param("preco", ParseFloatPipe) preco: number): Promise<Categoria[]>{
-        return this.categoriaService.findAllByPrecoMin(preco);        
+    findAll(): Promise<Categoria[]> {
+        return this.categoriaService.findAll();
+
     }
 
-
-    // CONSULTA EXTRA 2: Produtos abaixo ou igual a determinado preço
-    @Get("/preco_menor/:preco")
+    // CONSULTA EXTRA EM CATEGORIA
+    // Retorna um INNER JOIN para exibir apenas as categorias com produtos vinculados
+    @Get("/com-produtos")
     @HttpCode(HttpStatus.OK)
-    findAllByPrecoMax(@Param("preco", ParseFloatPipe) preco: number): Promise<Categoria[]>{
-        return this.categoriaService.findAllByPrecoMax(preco);
+    findAllComProdutos(): Promise<Categoria[]> {
+        return this.categoriaService.findAllComProdutos();
     }
 
-  @Post()
-  @HttpCode(HttpStatus.CREATED)
-  create(@Body() categoria: Categoria): Promise<Categoria> {
-    return this.categoriaService.create(categoria);
-  }
+    @Get("/:id")
+    @HttpCode(HttpStatus.OK)
+    findById(@Param("id", ParseIntPipe) id: number): Promise<Categoria> {
+        return this.categoriaService.findById(id);
+    }
 
-  @Put()
-  @HttpCode(HttpStatus.OK)
-  update(@Body() categoria: Categoria): Promise<Categoria> {
-    return this.categoriaService.update(categoria);
-  }
+    @Get("/tipo/:tipo")
+    @HttpCode(HttpStatus.OK)
+    findByTipo(@Param("tipo") tipo: string): Promise<Categoria[]> {
+        return this.categoriaService.findAllByTipo(tipo);
+    }
 
-  @Delete('/:id')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  delete(@Param('id', ParseIntPipe) id: number){
-    return this.categoriaService.delete(id);
-  }
+    @Post()
+    @HttpCode(HttpStatus.CREATED)
+    create(@Body() categoria: Categoria): Promise<Categoria> {
+        return this.categoriaService.create(categoria);
+    }
 
+    @Put()
+    @HttpCode(HttpStatus.OK)
+    update(@Body() categoria: Categoria): Promise<Categoria> {
+        return this.categoriaService.update(categoria);
+    }
+
+    @Delete("/:id")
+    @HttpCode(HttpStatus.NO_CONTENT)
+    delete(@Param("id", ParseIntPipe) id: number) {
+        return this.categoriaService.delete(id);
+    }
 }

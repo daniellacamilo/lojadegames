@@ -1,49 +1,63 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Post, Put } from "@nestjs/common";
-import { Produto } from "../entities/produto.entity";
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseFloatPipe, ParseIntPipe, Post, Put } from "@nestjs/common";
 import { ProdutoService } from "../services/produto.service";
+import { Produto } from "../entities/produto.entity";
 
-
-
-@Controller("/produto")
+@Controller("/produtos")
 export class ProdutoController {
-    constructor(private readonly produtoService: ProdutoService) {  }
 
-    @Get()  
+    constructor(
+        private readonly produtoService: ProdutoService
+    ) { }
+
+    @Get()
     @HttpCode(HttpStatus.OK)
     findAll(): Promise<Produto[]> {
         return this.produtoService.findAll();
     }
 
-    @Get("/:id")    
+    @Get("/:id")
     @HttpCode(HttpStatus.OK)
-    findById(@Param('id', ParseIntPipe) id:number): Promise<Produto> {
+    findById(@Param("id", ParseIntPipe) id: number): Promise<Produto> {
         return this.produtoService.findById(id);
     }
 
-    @Get("/titulo/:titulo")
+    @Get("/nome/:nome")
     @HttpCode(HttpStatus.OK)
-    findAllByTitulo(@Param('titulo') titulo: string): Promise<Produto[]> {
-        return this.produtoService.findAllByTitulo(titulo);
+    findAllByNome(@Param("nome") nome: string): Promise<Produto[]> {
+        return this.produtoService.findAllByNome(nome);
     }
+
+    // CONSULTA EXTRA 1: Produtos acima ou igual a determinado preço
+    @Get("/preco_maior/:preco")
+    @HttpCode(HttpStatus.OK)
+    findAllByPrecoMin(@Param("preco", ParseFloatPipe) preco: number): Promise<Produto[]>{
+        return this.produtoService.findAllByPrecoMin(preco);        
+    }
+
+
+    // CONSULTA EXTRA 2: Produtos abaixo ou igual a determinado preço
+    @Get("/preco_menor/:preco")
+    @HttpCode(HttpStatus.OK)
+    findAllByPrecoMax(@Param("preco", ParseFloatPipe) preco: number): Promise<Produto[]>{
+        return this.produtoService.findAllByPrecoMax(preco);
+    }
+
 
     @Post()
     @HttpCode(HttpStatus.CREATED)
     create(@Body() produto: Produto): Promise<Produto> {
-        return this.produtoService.create(produto);
+        return this.produtoService.create(produto)
     }
 
     @Put()
     @HttpCode(HttpStatus.OK)
     update(@Body() produto: Produto): Promise<Produto> {
-        return this.produtoService.update(produto);
+        return this.produtoService.update(produto)
     }
 
     @Delete("/:id")
     @HttpCode(HttpStatus.NO_CONTENT)
-    delete(@Param('id', ParseIntPipe) id:number){
-        return this.produtoService.delete(id);  
+    delete(@Param("id", ParseIntPipe) id: number) {
+        return this.produtoService.delete(id);
     }
-
-
-    
 }
